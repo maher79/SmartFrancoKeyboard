@@ -1,9 +1,14 @@
 package com.smartkeyboard.ime
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.inputmethodservice.InputMethodService
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
@@ -30,6 +35,7 @@ class SmartKeyboardService : InputMethodService() {
 
     private val repeatHandler = Handler(Looper.getMainLooper())
     private var isDeleting = false
+    private var isReceiverRegistered = false
 
     private val deleteRunnable = object : Runnable {
         override fun run() {
@@ -38,6 +44,48 @@ class SmartKeyboardService : InputMethodService() {
                 repeatHandler.postDelayed(this, 55)
             }
         }
+    }
+
+    private val voiceResultReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == VoiceInputActivity.ACTION_VOICE_RESULT) {
+                val spoken = intent.getStringExtra(VoiceInputActivity.EXTRA_SPOKEN_TEXT).orEmpty()
+                if (spoken.isNotBlank()) {
+                    applySpokenText(spoken)
+                }
+            }
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        registerVoiceReceiver()
+    }
+
+    override fun onDestroy() {
+        unregisterVoiceReceiver()
+        super.onDestroy()
+    }
+
+    private fun registerVoiceReceiver() {
+        if (isReceiverRegistered) return
+        val filter = IntentFilter(VoiceInputActivity.ACTION_VOICE_RESULT)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(voiceResultReceiver, filter, RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(voiceResultReceiver, filter)
+        }
+        isReceiverRegistered = true
+    }
+
+    private fun unregisterVoiceReceiver() {
+        if (!isReceiverRegistered) return
+        try {
+            unregisterReceiver(voiceResultReceiver)
+        } catch (_: Exception) {
+        }
+        isReceiverRegistered = false
     }
 
     override fun onCreateInputView(): View {
@@ -85,26 +133,26 @@ class SmartKeyboardService : InputMethodService() {
                 listOf("ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج"),
                 listOf("ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"),
                 listOf("ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ", "⌫"),
-                listOf("123", "🌐", "مسافة → Franco", "،", "⏎")
+                listOf("123", "🌐", "🎤", "مسافة → Franco", "⏎")
             )
             Mode.ARABIC -> listOf(
                 listOf("ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج"),
                 listOf("ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"),
                 listOf("ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ", "⌫"),
-                listOf("123", "🌐", "عربي عادي", "،", "⏎")
+                listOf("123", "🌐", "🎤", "عربي عادي", "⏎")
             )
             Mode.ENGLISH -> listOf(
                 listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"),
                 listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"),
                 listOf("a", "s", "d", "f", "g", "h", "j", "k", "l"),
                 listOf("⇧", "z", "x", "c", "v", "b", "n", "m", "⌫"),
-                listOf("123", "🌐", "English", ".", "⏎")
+                listOf("123", "🌐", "🎤", "English", "⏎")
             )
             Mode.SYMBOLS -> listOf(
                 listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"),
                 listOf("@", "#", "$", "_", "&", "-", "+", "(", ")", "/"),
                 listOf("*", "\"", "'", ":", ";", "!", "?", "؟", "،", "⌫"),
-                listOf("ABC", "🌐", "مسافة / Space", "=", "⏎")
+                listOf("ABC", "🌐", "🎤", "مسافة / Space", "⏎")
             )
         }
     }
@@ -134,7 +182,7 @@ class SmartKeyboardService : InputMethodService() {
 
                 val isSpace = rawKey.contains("مسافة") || rawKey.contains("Space") ||
                     rawKey == "English" || rawKey == "عربي عادي"
-                val isAction = rawKey in listOf("⌫", "⇧", "123", "ABC", "🌐", "⏎")
+                val isAction = rawKey in listOf("⌫", "⇧", "123", "ABC", "🌐", "🎤", "⏎")
 
                 val keyBtn = TextView(this).apply {
                     text = label
@@ -142,6 +190,7 @@ class SmartKeyboardService : InputMethodService() {
                     setTextColor(
                         when {
                             rawKey == "⏎" -> Color.WHITE
+                            rawKey == "🎤" -> Color.WHITE
                             rawKey == "🌐" -> Color.parseColor("#E5E5E5")
                             else -> Color.parseColor("#FFFFFF")
                         }
@@ -151,14 +200,15 @@ class SmartKeyboardService : InputMethodService() {
 
                     val bgColor = when {
                         rawKey == "⏎" -> Color.parseColor("#1F1F1F")
+                        rawKey == "🎤" -> Color.parseColor("#181818")
                         isAction -> Color.parseColor("#141414")
                         else -> Color.parseColor("#0C0C0C")
                     }
                     background = createKeyBackground(bgColor)
 
                     val weight = when {
-                        isSpace -> 4.4f
-                        isAction -> 1.45f
+                        isSpace -> 3.6f
+                        isAction -> 1.4f
                         else -> 1f
                     }
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, weight).apply {
@@ -194,10 +244,41 @@ class SmartKeyboardService : InputMethodService() {
         }
     }
 
+    private fun launchVoiceInput() {
+        commitComposingIfNeeded()
+        val targetLang = when (currentMode) {
+            Mode.ENGLISH -> "en-US"
+            Mode.FRANCO, Mode.ARABIC, Mode.SYMBOLS -> "ar-LB"
+        }
+        val intent = Intent(this, VoiceInputActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            putExtra(VoiceInputActivity.EXTRA_LANGUAGE, targetLang)
+        }
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun applySpokenText(spokenText: String) {
+        val ic = currentInputConnection ?: return
+        val finalText = if (currentMode == Mode.FRANCO) {
+            spokenText.split(Regex("\\s+"))
+                .filter { it.isNotBlank() }
+                .joinToString(" ") { FrancoEngine.arabicToFranco(it) }
+        } else {
+            spokenText
+        }
+        ic.commitText("$finalText ", 1)
+    }
+
     private fun onKeyClicked(key: String) {
         val ic = currentInputConnection ?: return
 
         when {
+            key == "🎤" -> {
+                launchVoiceInput()
+            }
             key == "🌐" -> {
                 commitComposingIfNeeded()
                 currentMode = when (currentMode) {
@@ -291,9 +372,9 @@ class SmartKeyboardService : InputMethodService() {
         if (currentMode != Mode.FRANCO || composingWord.isEmpty()) {
             val modeBadge = TextView(this).apply {
                 text = when (currentMode) {
-                    Mode.FRANCO -> "عربي → فرانكو لبناني • اكتب بالعربي ويُحوَّل تلقائياً"
-                    Mode.ARABIC -> "لوحة المفاتيح العربية"
-                    Mode.ENGLISH -> "English Keyboard"
+                    Mode.FRANCO -> "عربي → فرانكو • 🎤 صوتي • اكتب أو تحدّث"
+                    Mode.ARABIC -> "لوحة المفاتيح العربية • 🎤 إدخال صوتي"
+                    Mode.ENGLISH -> "English Keyboard • 🎤 Voice Input"
                     Mode.SYMBOLS -> "الأرقام والرموز"
                 }
                 setTextColor(Color.parseColor("#A3A3A3"))
