@@ -18,9 +18,6 @@ import android.widget.TextView
 
 class SmartKeyboardService : InputMethodService() {
 
-    // الخيار 1: FRANCO (عربي -> فرانكو لبناني)
-    // الخيار 2: ARABIC (عربي عادي بدون تحويل)
-    // الخيار 3: ENGLISH (إنكليزي عادي بدون تحويل)
     enum class Mode { FRANCO, ARABIC, ENGLISH, SYMBOLS }
 
     private var currentMode = Mode.FRANCO
