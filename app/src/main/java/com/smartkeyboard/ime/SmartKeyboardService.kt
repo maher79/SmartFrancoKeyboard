@@ -46,13 +46,14 @@ class SmartKeyboardService : InputMethodService() {
         }
     }
 
+    private val flushVoiceRunnable = Runnable {
+        flushPendingVoiceText()
+    }
+
     private val voiceResultReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == VoiceInputActivity.ACTION_VOICE_RESULT) {
-                val spoken = intent.getStringExtra(VoiceInputActivity.EXTRA_SPOKEN_TEXT).orEmpty()
-                if (spoken.isNotBlank()) {
-                    applySpokenText(spoken)
-                }
+                repeatHandler.postDelayed(flushVoiceRunnable, 150)
             }
         }
     }
@@ -63,6 +64,8 @@ class SmartKeyboardService : InputMethodService() {
     }
 
     override fun onDestroy() {
+        repeatHandler.removeCallbacks(flushVoiceRunnable)
+        repeatHandler.removeCallbacks(deleteRunnable)
         unregisterVoiceReceiver()
         super.onDestroy()
     }
@@ -125,6 +128,20 @@ class SmartKeyboardService : InputMethodService() {
         super.onStartInputView(info, restarting)
         composingWord.clear()
         updateSuggestions()
+        repeatHandler.postDelayed(flushVoiceRunnable, 150)
+    }
+
+    override fun onWindowShown() {
+        super.onWindowShown()
+        repeatHandler.postDelayed(flushVoiceRunnable, 150)
+    }
+
+    private fun flushPendingVoiceText() {
+        val spoken = VoiceBus.pendingText
+        if (spoken.isNullOrBlank()) return
+        val ic = currentInputConnection ?: return
+        VoiceBus.pendingText = null
+        applySpokenText(spoken, ic)
     }
 
     private fun getRowsForCurrentMode(): List<List<String>> {
@@ -260,8 +277,7 @@ class SmartKeyboardService : InputMethodService() {
         }
     }
 
-    private fun applySpokenText(spokenText: String) {
-        val ic = currentInputConnection ?: return
+    private fun applySpokenText(spokenText: String, ic: android.view.inputmethod.InputConnection) {
         val finalText = if (currentMode == Mode.FRANCO) {
             spokenText.split(Regex("\\s+"))
                 .filter { it.isNotBlank() }
