@@ -18,7 +18,10 @@ import android.widget.TextView
 
 class SmartKeyboardService : InputMethodService() {
 
-    enum class Mode { ARABIC, FRANCO, ENGLISH, SYMBOLS }
+    // FRANCO: كتابة عربية تتحول تلقائياً إلى فرانكو لبناني
+    // ARABIC: كتابة عربية عادية بدون تحويل
+    // ENGLISH: كتابة إنكليزية عادية بدون تحويل
+    enum class Mode { FRANCO, ARABIC, ENGLISH, SYMBOLS }
 
     private var currentMode = Mode.FRANCO
     private var isShifted = false
@@ -81,18 +84,17 @@ class SmartKeyboardService : InputMethodService() {
 
     private fun getRowsForCurrentMode(): List<List<String>> {
         return when (currentMode) {
+            Mode.FRANCO -> listOf(
+                listOf("ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج"),
+                listOf("ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"),
+                listOf("ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ", "⌫"),
+                listOf("123", "🌐", "مسافة → Franco", "،", "⏎")
+            )
             Mode.ARABIC -> listOf(
                 listOf("ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج"),
                 listOf("ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"),
                 listOf("ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ", "⌫"),
-                listOf("123", "🌐", "مسافة (عربي)", "،", "⏎")
-            )
-            Mode.FRANCO -> listOf(
-                listOf("2", "3", "5", "6", "7", "8", "9", "ch", "kh", "gh"),
-                listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"),
-                listOf("a", "s", "d", "f", "g", "h", "j", "k", "l"),
-                listOf("⇧", "z", "x", "c", "v", "b", "n", "m", "⌫"),
-                listOf("123", "🌐", "Space → عربي", ".", "⏎")
+                listOf("123", "🌐", "عربي عادي", "،", "⏎")
             )
             Mode.ENGLISH -> listOf(
                 listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"),
@@ -133,7 +135,8 @@ class SmartKeyboardService : InputMethodService() {
                     rawKey
                 }
 
-                val isSpace = rawKey.contains("مسافة") || rawKey.contains("Space") || rawKey == "English"
+                val isSpace = rawKey.contains("مسافة") || rawKey.contains("Space") ||
+                    rawKey == "English" || rawKey == "عربي عادي"
                 val isAction = rawKey in listOf("⌫", "⇧", "123", "ABC", "🌐", "⏎")
 
                 val keyBtn = TextView(this).apply {
@@ -228,12 +231,13 @@ class SmartKeyboardService : InputMethodService() {
                 ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
                 ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
             }
-            key.contains("مسافة") || key.contains("Space") || key == "English" -> {
+            key.contains("مسافة") || key.contains("Space") ||
+                key == "English" || key == "عربي عادي" -> {
                 commitComposingIfNeeded()
                 ic.commitText(" ", 1)
             }
             else -> {
-                if (currentMode == Mode.FRANCO && (key[0].isLetterOrDigit())) {
+                if (currentMode == Mode.FRANCO) {
                     composingWord.append(key)
                     ic.setComposingText(composingWord.toString(), 1)
                     updateSuggestions()
@@ -254,7 +258,7 @@ class SmartKeyboardService : InputMethodService() {
         val ic = currentInputConnection ?: return
         if (composingWord.isNotEmpty()) {
             val finalWord = if (currentMode == Mode.FRANCO) {
-                FrancoEngine.francoToArabic(composingWord.toString())
+                FrancoEngine.arabicToFranco(composingWord.toString())
             } else {
                 composingWord.toString()
             }
@@ -290,7 +294,7 @@ class SmartKeyboardService : InputMethodService() {
         if (currentMode != Mode.FRANCO || composingWord.isEmpty()) {
             val modeBadge = TextView(this).apply {
                 text = when (currentMode) {
-                    Mode.FRANCO -> "وضع الفرانكو اللبناني الذكي • اكتب بالإنجليزي ويُترجم فوراً"
+                    Mode.FRANCO -> "عربي → فرانكو لبناني • اكتب بالعربي ويُحوَّل تلقائياً"
                     Mode.ARABIC -> "لوحة المفاتيح العربية"
                     Mode.ENGLISH -> "English Keyboard"
                     Mode.SYMBOLS -> "الأرقام والرموز"
@@ -307,7 +311,7 @@ class SmartKeyboardService : InputMethodService() {
             return
         }
 
-        val suggestions = FrancoEngine.getSuggestions(composingWord.toString())
+        val suggestions = FrancoEngine.getFrancoSuggestions(composingWord.toString())
         val options = suggestions + listOf(composingWord.toString())
 
         for (word in options) {
