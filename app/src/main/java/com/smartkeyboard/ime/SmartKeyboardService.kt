@@ -18,6 +18,9 @@ import android.widget.TextView
 
 class SmartKeyboardService : InputMethodService() {
 
+    // الخيار 1: FRANCO (عربي -> فرانكو لبناني)
+    // الخيار 2: ARABIC (عربي عادي بدون تحويل)
+    // الخيار 3: ENGLISH (إنكليزي عادي بدون تحويل)
     enum class Mode { FRANCO, ARABIC, ENGLISH, SYMBOLS }
 
     private var currentMode = Mode.FRANCO
@@ -43,12 +46,10 @@ class SmartKeyboardService : InputMethodService() {
     override fun onCreateInputView(): View {
         rootLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            // لون أسود خالص
             setBackgroundColor(Color.parseColor("#000000"))
             setPadding(dp(4), dp(6), dp(4), dp(10))
         }
 
-        // شريط الاقتراحات مكبّر قليلاً لسهولة اللمس
         suggestionBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -119,7 +120,6 @@ class SmartKeyboardService : InputMethodService() {
             val rowLayout = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
-                // تكبير ارتفاع صف الأزرار لراحة اليد الكبيرة
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     dp(58)
@@ -149,7 +149,6 @@ class SmartKeyboardService : InputMethodService() {
                             else -> Color.parseColor("#FFFFFF")
                         }
                     )
-                    // خط أكبر وواضح
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isSpace) 15f else 19f)
                     typeface = Typeface.DEFAULT_BOLD
 
