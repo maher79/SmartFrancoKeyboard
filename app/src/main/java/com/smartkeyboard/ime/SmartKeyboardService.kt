@@ -18,9 +18,6 @@ import android.widget.TextView
 
 class SmartKeyboardService : InputMethodService() {
 
-    // FRANCO: كتابة عربية تتحول تلقائياً إلى فرانكو لبناني
-    // ARABIC: كتابة عربية عادية بدون تحويل
-    // ENGLISH: كتابة إنكليزية عادية بدون تحويل
     enum class Mode { FRANCO, ARABIC, ENGLISH, SYMBOLS }
 
     private var currentMode = Mode.FRANCO
@@ -46,18 +43,20 @@ class SmartKeyboardService : InputMethodService() {
     override fun onCreateInputView(): View {
         rootLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#0B0F17"))
-            setPadding(dp(4), dp(4), dp(4), dp(8))
+            // لون أسود خالص
+            setBackgroundColor(Color.parseColor("#000000"))
+            setPadding(dp(4), dp(6), dp(4), dp(10))
         }
 
+        // شريط الاقتراحات مكبّر قليلاً لسهولة اللمس
         suggestionBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(40)
+                dp(46)
             )
-            setPadding(dp(6), dp(2), dp(6), dp(4))
+            setPadding(dp(4), dp(2), dp(4), dp(6))
         }
 
         keysContainer = LinearLayout(this).apply {
@@ -120,11 +119,12 @@ class SmartKeyboardService : InputMethodService() {
             val rowLayout = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
+                // تكبير ارتفاع صف الأزرار لراحة اليد الكبيرة
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
-                    dp(48)
+                    dp(58)
                 ).apply {
-                    topMargin = dp(4)
+                    topMargin = dp(5)
                 }
             }
 
@@ -145,23 +145,24 @@ class SmartKeyboardService : InputMethodService() {
                     setTextColor(
                         when {
                             rawKey == "⏎" -> Color.WHITE
-                            rawKey == "🌐" -> Color.parseColor("#38BDF8")
-                            else -> Color.parseColor("#F1F5F9")
+                            rawKey == "🌐" -> Color.parseColor("#E5E5E5")
+                            else -> Color.parseColor("#FFFFFF")
                         }
                     )
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isSpace) 14f else 17f)
+                    // خط أكبر وواضح
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isSpace) 15f else 19f)
                     typeface = Typeface.DEFAULT_BOLD
 
                     val bgColor = when {
-                        rawKey == "⏎" -> Color.parseColor("#2563EB")
-                        isAction -> Color.parseColor("#1E293B")
-                        else -> Color.parseColor("#161F30")
+                        rawKey == "⏎" -> Color.parseColor("#1F1F1F")
+                        isAction -> Color.parseColor("#141414")
+                        else -> Color.parseColor("#0C0C0C")
                     }
                     background = createKeyBackground(bgColor)
 
                     val weight = when {
-                        isSpace -> 4.2f
-                        isAction -> 1.35f
+                        isSpace -> 4.4f
+                        isAction -> 1.45f
                         else -> 1f
                     }
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, weight).apply {
@@ -299,8 +300,8 @@ class SmartKeyboardService : InputMethodService() {
                     Mode.ENGLISH -> "English Keyboard"
                     Mode.SYMBOLS -> "الأرقام والرموز"
                 }
-                setTextColor(Color.parseColor("#94A3B8"))
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                setTextColor(Color.parseColor("#A3A3A3"))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                 gravity = Gravity.CENTER
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -318,10 +319,10 @@ class SmartKeyboardService : InputMethodService() {
             val chip = TextView(this).apply {
                 text = word
                 gravity = Gravity.CENTER
-                setTextColor(Color.parseColor("#38BDF8"))
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                setTextColor(Color.parseColor("#FFFFFF"))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                 typeface = Typeface.DEFAULT_BOLD
-                background = createKeyBackground(Color.parseColor("#1E293B"))
+                background = createKeyBackground(Color.parseColor("#141414"))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
                     marginStart = dp(3)
                     marginEnd = dp(3)
@@ -339,7 +340,8 @@ class SmartKeyboardService : InputMethodService() {
     private fun createKeyBackground(color: Int): GradientDrawable {
         return GradientDrawable().apply {
             setColor(color)
-            cornerRadius = dp(8).toFloat()
+            cornerRadius = dp(9).toFloat()
+            setStroke(dp(1), Color.parseColor("#262626"))
         }
     }
 
