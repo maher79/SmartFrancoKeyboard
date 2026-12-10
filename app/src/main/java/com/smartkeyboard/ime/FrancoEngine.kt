@@ -3,17 +3,31 @@ package com.smartkeyboard.ime
 object FrancoEngine {
 
     private val arabicToFrancoDict = mapOf(
-        // تحيات ومجاملات
+        // تحيات ومجاملات وعبارات من الدليل والمحادثات اليومية
+        "كيفك" to "kifak",
+        "كيفك؟" to "kifak?",
+        "كيفكن" to "kifkon",
+        "شو أخبارك" to "chou a5barak",
+        "شو اخبارك" to "chou a5barak",
+        "شو أخبارك اليوم؟" to "chou a5barak l yom?",
+        "شو اخبارك اليوم؟" to "chou a5barak l yom?",
+        "شو أخبارك اليوم" to "chou a5barak l yom",
+        "شو اخبارك اليوم" to "chou a5barak l yom",
+        "عن جد ما معي خبر بهالموضوع" to "3anjad ma ma3e 5abar b hal mawdou3",
+        "عنجد ما معي خبر بهالموضوع" to "3anjad ma ma3e 5abar b hal mawdou3",
+        "يلاّ بعدين منحكي، على راسي" to "yalla ba3den mne7ke, 3a rasi",
+        "يلا بعدين منحكي، على راسي" to "yalla ba3den mne7ke, 3a rasi",
+        "هيدا الشي كتير حلو ومرتّب" to "hayda l chi ktir 7elow w mrattab",
+        "هيدا الشي كتير حلو ومرتب" to "hayda l chi ktir 7elow w mrattab",
+        "ما تؤاخذني، هلّق وصلت عالبيت" to "ma twa5ezne, halla2 wsolt 3al bet",
+        "ما تواخذني، هلأ وصلت عالبيت" to "ma twa5ezne, halla2 wsolt 3al bet",
+        "ما تؤاخذني" to "ma twa5ezne",
+        "ما تواخذني" to "ma twa5ezne",
         "مرحبا" to "marhaba",
         "أهلا" to "ahla",
         "اهلا" to "ahla",
         "أهلا وسهلا" to "ahla w sahla",
         "اهلا وسهلا" to "ahla w sahla",
-        "كيفك" to "kifak",
-        "كيفكن" to "kifkon",
-        "كيفكون" to "kifkon",
-        "شو أخبارك" to "chou akhbarak",
-        "شو اخبارك" to "chou akhbarak",
         "يعطيك العافية" to "ya3tik el 3afye",
         "يعطيك" to "ya3tik",
         "العافية" to "el 3afye",
@@ -26,14 +40,13 @@ object FrancoEngine {
         "عفوا" to "3afwan",
         "تسلم" to "tislam",
         "تسلمي" to "tislami",
-        "الله يسلمك" to "allah yisallmak",
         "الحمد لله" to "lhamdella",
-        "إن شاء الله" to "nchallah",
-        "ان شاء الله" to "nchallah",
+        "إن شاء الله" to "nshallah",
+        "ان شاء الله" to "nshallah",
         "ما شاء الله" to "machallah",
         "الله" to "allah",
 
-        // أدوات سؤال وكلمات لبنانية أساسية
+        // كلمات لبنانية أساسية وأمثلة الدليل
         "شو" to "chou",
         "ليش" to "lesh",
         "ليه" to "leh",
@@ -46,8 +59,10 @@ object FrancoEngine {
         "أديش" to "2addesh",
         "اديش" to "2addesh",
         "هلأ" to "halla2",
+        "هلّق" to "halla2",
         "هلا" to "halla",
-        "بدي" to "baddi",
+        "بدي" to "badde",
+        "بدّي" to "badde",
         "بدك" to "baddak",
         "بدن" to "baddon",
         "بدو" to "baddo",
@@ -56,8 +71,6 @@ object FrancoEngine {
         "في" to "fi",
         "ما في" to "ma fi",
         "مافي" to "mafi",
-        "ما فيش" to "ma fich",
-        "مافيش" to "mafich",
         "بس" to "bas",
         "كمان" to "kaman",
         "هيك" to "heik",
@@ -75,6 +88,7 @@ object FrancoEngine {
         "ماشي" to "mashi",
         "يلا" to "yalla",
         "خلص" to "khalas",
+        "خلّص" to "khallas",
         "أكيد" to "akid",
         "اكيد" to "akid",
         "طبعاً" to "tab3an",
@@ -99,10 +113,10 @@ object FrancoEngine {
         "عندن" to "3andon",
         "حبيبي" to "habibi",
         "حبيبتي" to "habibti",
-        "قلبي" to "albi",
+        "قلبي" to "2alb",
         "حياتي" to "hayati",
-        "روحي" to "rohi",
-        "خيي" to "khayye",
+        "روحي" to "ro7i",
+        "خيي" to "5ayye",
         "أخي" to "akhi",
         "أختي" to "ukhti",
         "أمي" to "emmi",
@@ -110,18 +124,34 @@ object FrancoEngine {
         "بيي" to "bayyi",
         "بيروت" to "beirut",
         "لبنان" to "lebnen",
-        "الروشة" to "el rawche",
-        "الحمرا" to "el hamra",
-        "الأشرفية" to "el achrafieh",
-        "الجونية" to "jounieh",
-        "طرابلس" to "trablous",
-        "صيدا" to "sayda",
-        "صور" to "sour",
-        "بعلبك" to "baalbek",
-        "زحلة" to "zahle"
+        "مدرسة" to "madrase",
+        "كبيرة" to "kbire",
+        "مجنون" to "majnoun",
+        "شوف" to "chouf",
+        "حلو" to "7elo",
+        "حلوة" to "7elwe",
+        "حب" to "7ob",
+        "درس" to "dars",
+        "ضروري" to "darouri",
+        "ذكي" to "zake",
+        "طابط" to "zabet",
+        "روح" to "ro7",
+        "رواق" to "rawa2",
+        "ساعة" to "se3a",
+        "صبح" to "sobo7",
+        "شباب" to "shabeb",
+        "عاقل" to "3a2el",
+        "غالي" to "8ale",
+        "غيّر" to "ghayyar",
+        "فهم" to "fhem",
+        "قال" to "2al",
+        "كل" to "kell",
+        "لأ" to "la2",
+        "ليلة" to "layle",
+        "نهار" to "nahar",
+        "علّم" to "3allam"
     )
 
-    // خريطة تحويل الحروف العربية إلى فرانكو لبناني أدق
     private val charToFranco = mapOf(
         'ا' to "a",
         'أ' to "a",
@@ -141,7 +171,7 @@ object FrancoEngine {
         'ش' to "ch",
         'ص' to "s",
         'ض' to "d",
-        'ط' to "6",
+        'ط' to "t",
         'ظ' to "z",
         'ع' to "3",
         'غ' to "8",
@@ -165,13 +195,11 @@ object FrancoEngine {
         val clean = input.trim()
         if (clean.isEmpty()) return ""
 
-        val withoutMarks = clean.replace(Regex("[\\u064B-\\u065F\\u0670]"), "")
-
-        // 1. بحث مباشر في القاموس
         arabicToFrancoDict[clean]?.let { return it }
+
+        val withoutMarks = clean.replace(Regex("[\\u064B-\\u065F\\u0670]"), "")
         arabicToFrancoDict[withoutMarks]?.let { return it }
 
-        // 2. معالجة "ال" التعريف
         var working = withoutMarks
         var prefix = ""
         if (working.length > 3 && working.startsWith("ال")) {
@@ -180,60 +208,26 @@ object FrancoEngine {
             arabicToFrancoDict[working]?.let { return prefix + it }
         }
 
-        // 3. تحسين النهايات اللبنانية الشائعة عندما لا تكون الكلمة في القاموس
-        var suffix = ""
-        when {
-            working.length > 3 && working.endsWith("كن") -> {
-                suffix = "kon"
-                working = working.dropLast(2)
-            }
-            working.length > 2 && working.endsWith("ني") -> {
-                suffix = "ni"
-                working = working.dropLast(2)
-            }
-            working.length > 2 && working.endsWith("تي") -> {
-                suffix = "ti"
-                working = working.dropLast(2)
-            }
-            working.length > 2 && working.endsWith("تك") -> {
-                suffix = "tak"
-                working = working.dropLast(2)
-            }
-            working.length > 2 && working.endsWith("تو") -> {
-                suffix = "to"
-                working = working.dropLast(2)
-            }
-            working.length > 2 && working.endsWith("تن") -> {
-                suffix = "ton"
-                working = working.dropLast(2)
-            }
-            working.length > 2 && working.endsWith("نا") -> {
-                suffix = "na"
-                working = working.dropLast(2)
-            }
-            working.length > 2 && working.endsWith("ها") -> {
-                suffix = "ha"
-                working = working.dropLast(2)
-            }
-            working.length > 2 && working.endsWith("ية") -> {
-                suffix = "iye"
-                working = working.dropLast(2)
-            }
+        // إمالة التاء المربوطة في نهاية الكلمة إلى e حسب القاعدة اللبنانية
+        val endsWithTaMarbuta = working.endsWith("ة")
+        if (endsWithTaMarbuta) {
+            working = working.dropLast(1)
         }
-
-        arabicToFrancoDict[working]?.let { return prefix + it + suffix }
 
         val sb = StringBuilder(prefix)
         for (i in working.indices) {
             val ch = working[i]
-            // تجنب تكرار الحرف الصوتي المتتالي بشكل مزعج
             val mapped = charToFranco[ch] ?: ch.toString()
-            if (i > 0 && working[i - 1] == ch && mapped in listOf("a", "i", "ou")) {
-                continue
+            if (i > 0 && working[i - 1] == ch) {
+                if (mapped in listOf("a", "i", "ou")) continue
+                sb.append(mapped)
+            } else {
+                sb.append(mapped)
             }
-            sb.append(mapped)
         }
-        sb.append(suffix)
+        if (endsWithTaMarbuta) {
+            sb.append("e")
+        }
         return sb.toString()
     }
 
