@@ -5,12 +5,16 @@ import android.content.Intent
 import android.os.Bundle
 import android.speech.RecognizerIntent
 
+object VoiceBus {
+    @Volatile
+    var pendingText: String? = null
+}
+
 class VoiceInputActivity : Activity() {
 
     companion object {
         const val EXTRA_LANGUAGE = "extra_language"
         const val ACTION_VOICE_RESULT = "com.smartkeyboard.ime.VOICE_RESULT"
-        const val EXTRA_SPOKEN_TEXT = "extra_spoken_text"
         private const val REQUEST_VOICE = 1001
     }
 
@@ -36,11 +40,11 @@ class VoiceInputActivity : Activity() {
 
         if (requestCode == REQUEST_VOICE && resultCode == RESULT_OK) {
             val matches = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-            val bestText = matches?.firstOrNull().orEmpty()
+            val bestText = matches?.firstOrNull()?.trim().orEmpty()
             if (bestText.isNotEmpty()) {
+                VoiceBus.pendingText = bestText
                 val broadcast = Intent(ACTION_VOICE_RESULT).apply {
                     setPackage(packageName)
-                    putExtra(EXTRA_SPOKEN_TEXT, bestText)
                 }
                 sendBroadcast(broadcast)
             }
