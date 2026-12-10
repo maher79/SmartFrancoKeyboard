@@ -2,36 +2,76 @@ package com.smartkeyboard.ime
 
 object FrancoEngine {
 
+    // قاموس واسع للفرانكو اللبناني اليومي (عربي -> فرانكو لبناني)
     private val arabicToFrancoDict = mapOf(
-        "كيفك" to "kifak",
-        "كيفكن" to "kifkon",
-        "شو" to "chou",
-        "ليه" to "leh",
-        "ليش" to "lesh",
-        "وين" to "wen",
-        "إيمتى" to "emta",
-        "ايمتى" to "emta",
-        "هلأ" to "halla2",
-        "هلا" to "halla",
+        // تحيات ومجاملات
         "مرحبا" to "marhaba",
         "أهلا" to "ahla",
         "اهلا" to "ahla",
+        "أهلا وسهلا" to "ahla w sahla",
+        "اهلا وسهلا" to "ahla w sahla",
+        "كيفك" to "kifak",
+        "كيفكن" to "kifkon",
+        "كيفكون" to "kifkon",
+        "شو أخبارك" to "chou akhbarak",
+        "شو اخبارك" to "chou akhbarak",
+        "يعطيك العافية" to "ya3tik el 3afye",
         "يعطيك" to "ya3tik",
         "العافية" to "el 3afye",
         "يسلمو" to "yislamou",
+        "يسلموا" to "yislamou",
         "ميرسي" to "merci",
         "شكراً" to "shukran",
         "شكرا" to "shukran",
         "عفواً" to "3afwan",
         "عفوا" to "3afwan",
         "تسلم" to "tislam",
-        "حبيبي" to "habibi",
-        "حبيبتي" to "habibti",
-        "قلبي" to "albi",
-        "حياتي" to "hayati",
-        "روحي" to "rohi",
+        "تسلمي" to "tislami",
+        "الله يسلمك" to "allah yisallmak",
+        "الحمد لله" to "lhamdella",
+        "إن شاء الله" to "nchallah",
+        "ان شاء الله" to "nchallah",
+        "ما شاء الله" to "machallah",
+        "الله" to "allah",
+
+        // كلمات لبنانية أساسية وأدوات سؤال وربط
+        "شو" to "chou",
+        "ليش" to "lesh",
+        "ليه" to "leh",
+        "وين" to "wen",
+        "إيمتى" to "emta",
+        "ايمتى" to "emta",
+        "كيف" to "kif",
+        "مين" to "min",
+        "قديش" to "2addesh",
+        "أديش" to "2addesh",
+        "اديش" to "2addesh",
+        "هلأ" to "halla2",
+        "هلا" to "halla",
+        "بدي" to "baddi",
+        "بدك" to "baddak",
+        "بدن" to "baddon",
+        "بدو" to "baddo",
+        "عم" to "3am",
+        "رح" to "ra7",
+        "في" to "fi",
+        "ما في" to "ma fi",
+        "مافي" to "mafi",
+        "ما فيش" to "ma fich",
+        "مافيش" to "mafich",
+        "بس" to "bas",
+        "كمان" to "kaman",
+        "هيك" to "heik",
+        "كتير" to "ktir",
+        "شوي" to "chway",
+        "شوية" to "shwaye",
+        "بكرا" to "bukra",
+        "بكرة" to "bukra",
+        "اليوم" to "lyom",
+        "مبارح" to "mberi7",
         "منيح" to "mni7",
         "منيحة" to "mni7a",
+        "مزبوط" to "mazbout",
         "تمام" to "tamam",
         "ماشي" to "mashi",
         "يلا" to "yalla",
@@ -41,45 +81,61 @@ object FrancoEngine {
         "طبعاً" to "tab3an",
         "طبعا" to "tab3an",
         "ممكن" to "mumkin",
-        "بدي" to "baddi",
-        "بدك" to "baddak",
-        "بدن" to "baddon",
-        "عم" to "3am",
-        "رح" to "ra7",
-        "في" to "fi",
-        "ما في" to "ma fi",
-        "مافي" to "mafi",
-        "بس" to "bas",
-        "كمان" to "kaman",
-        "هيك" to "heik",
-        "كتير" to "ktir",
-        "شوي" to "chway",
-        "شوية" to "shwaye",
-        "بكرا" to "bukra",
-        "اليوم" to "lyom",
-        "مبارح" to "mberi7",
+        "عنجد" to "3anjad",
+        "عن جد" to "3an jad",
+        "صحيح" to "sahih",
+        "غلط" to "ghalat",
+        "بلا" to "bala",
+        "مع" to "ma3",
+        "معي" to "ma3i",
+        "معك" to "ma3ak",
+        "معو" to "ma3o",
+        "معها" to "ma3a",
+        "معن" to "ma3on",
+        "عندي" to "3andi",
+        "عندك" to "3andak",
+        "عندو" to "3ando",
+        "عندها" to "3anda",
+        "عندنا" to "3anna",
+        "عندن" to "3andon",
+        "حبيبي" to "habibi",
+        "حبيبتي" to "habibti",
+        "قلبي" to "albi",
+        "حياتي" to "hayati",
+        "روحي" to "rohi",
+        "خيي" to "khayye",
+        "أخي" to "akhi",
+        "أختي" to "ukhti",
+        "أمي" to "emmi",
+        "أبي" to "bayyi",
+        "بيي" to "bayyi",
         "بيروت" to "beirut",
         "لبنان" to "lebnen",
-        "الله" to "allah",
-        "إن شاء الله" to "nchallah",
-        "ان شاء الله" to "nchallah",
-        "ما شاء الله" to "machallah",
-        "الحمد لله" to "lhamdella"
+        "الروشة" to "el rawche",
+        "الحمرا" to "el hamra",
+        "الأشرفية" to "el achrafieh",
+        "الجونية" to "jounieh",
+        "طرابلس" to "trablous",
+        "صيدا" to "sayda",
+        "صور" to "sour",
+        "بعلبك" to "baalbek",
+        "زحلة" to "zahle"
     )
 
+    // تحويل الأحرف العربية إلى فرانكو لبناني أقرب للنطق الطبيعي
     private val charToFranco = mapOf(
         'ا' to "a",
         'أ' to "a",
         'إ' to "i",
-        'آ' to "aa",
+        'آ' to "a",
         'ب' to "b",
         'ت' to "t",
-        'ث' to "th",
+        'ث' to "s",
         'ج' to "j",
         'ح' to "7",
         'خ' to "5",
         'د' to "d",
-        'ذ' to "dh",
+        'ذ' to "z",
         'ر' to "r",
         'ز' to "z",
         'س' to "s",
@@ -87,11 +143,11 @@ object FrancoEngine {
         'ص' to "s",
         'ض' to "d",
         'ط' to "6",
-        'ظ' to "zh",
+        'ظ' to "z",
         'ع' to "3",
         'غ' to "8",
         'ف' to "f",
-        'ق' to "9",
+        'ق' to "2",
         'ك' to "k",
         'ل' to "l",
         'م' to "m",
@@ -110,20 +166,31 @@ object FrancoEngine {
         val clean = input.trim()
         if (clean.isEmpty()) return ""
 
-        arabicToFrancoDict[clean]?.let { return it }
-
         val withoutMarks = clean.replace(Regex("[\\u064B-\\u065F\\u0670]"), "")
+
+        // 1. مطابقة مباشرة في القاموس اللبناني
+        arabicToFrancoDict[clean]?.let { return it }
         arabicToFrancoDict[withoutMarks]?.let { return it }
 
-        val sb = StringBuilder()
-        for (ch in withoutMarks) {
+        // 2. معالجة الكلمات المبدوءة بـ "ال" التعريف
+        var working = withoutMarks
+        var prefix = ""
+        if (working.length > 3 && working.startsWith("ال")) {
+            prefix = "el "
+            working = working.removePrefix("ال")
+            arabicToFrancoDict[working]?.let { return prefix + it }
+        }
+
+        // 3. تحويل حرفاً بحرف مع تحسين بعض المقاطع اللبنانية الشائعة
+        val sb = StringBuilder(prefix)
+        for (ch in working) {
             sb.append(charToFranco[ch] ?: ch.toString())
         }
         return sb.toString()
     }
 
     fun getFrancoSuggestions(currentArabicWord: String): List<String> {
-        val clean = currentArabicWord.trim()
+        val clean = currentArabicWord.trim().replace(Regex("[\\u064B-\\u065F\\u0670]"), "")
         if (clean.isEmpty()) return emptyList()
 
         val primary = arabicToFranco(clean)
