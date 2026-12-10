@@ -19,11 +19,12 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
 class SmartKeyboardService : InputMethodService() {
 
-    enum class Mode { FRANCO, ARABIC, ENGLISH, SYMBOLS }
+    enum class Mode { FRANCO, ARABIC, ENGLISH, SYMBOLS, EMOJI }
 
     private var currentMode = Mode.FRANCO
     private var isShifted = false
@@ -36,6 +37,25 @@ class SmartKeyboardService : InputMethodService() {
     private val repeatHandler = Handler(Looper.getMainLooper())
     private var isDeleting = false
     private var isReceiverRegistered = false
+
+    // خيارات الكبس المطوّل على الحروف العربية (مثل Gboard)
+    private val longPressVariants = mapOf(
+        "ى" to listOf("ئ", "ء", "ي", "ى"),
+        "ي" to listOf("ئ", "ى", "ي"),
+        "ا" to listOf("أ", "إ", "آ", "ا"),
+        "ه" to listOf("ة", "ه"),
+        "و" to listOf("ؤ", "و"),
+        "ك" to listOf("ك"),
+        "ت" to listOf("ة", "ت")
+    )
+
+    // قائمة إيموجي شائعة ومرتبة
+    private val emojis = listOf(
+        "😂", "❤️", "😍", "🙏", "👍", "🔥", "😊", "😭", "🥰", "😘",
+        "😎", "🤔", "👏", "🙌", "💯", "✨", "💔", "😢", "😡", "🤩",
+        "🌹", "🇱🇧", "☕", "🚗", "🎶", "📱", "👌", "🤝", "🎉", "😴",
+        "🙄", "😅", "🤗", "💪", "🫡", "🫶"
+    )
 
     private val deleteRunnable = object : Runnable {
         override fun run() {
@@ -103,7 +123,7 @@ class SmartKeyboardService : InputMethodService() {
             gravity = Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(46)
+                dp(48)
             )
             setPadding(dp(4), dp(2), dp(4), dp(6))
         }
@@ -144,26 +164,29 @@ class SmartKeyboardService : InputMethodService() {
         applySpokenText(spoken, ic)
     }
 
+    // لوحة عربية كاملة تشمل ذ، د، ز، و، ة، ى، لا، إلخ
+    private fun getArabicRows(): List<List<String>> {
+        return listOf(
+            listOf("ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج", "د"),
+            listOf("ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط", "ذ"),
+            listOf("ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ", "⌫")
+        )
+    }
+
     private fun getRowsForCurrentMode(): List<List<String>> {
         return when (currentMode) {
-            Mode.FRANCO -> listOf(
-                listOf("ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج"),
-                listOf("ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"),
-                listOf("ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ", "⌫"),
-                listOf("123", "🌐", "🎤", "مسافة → Franco", "⏎")
+            Mode.FRANCO -> getArabicRows() + listOf(
+                listOf("😊", "🌐", "🎤", "مسافة → Franco", "⏎")
             )
-            Mode.ARABIC -> listOf(
-                listOf("ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج"),
-                listOf("ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"),
-                listOf("ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ", "⌫"),
-                listOf("123", "🌐", "🎤", "عربي عادي", "⏎")
+            Mode.ARABIC -> getArabicRows() + listOf(
+                listOf("😊", "🌐", "🎤", "عربي عادي", "⏎")
             )
             Mode.ENGLISH -> listOf(
                 listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"),
                 listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"),
                 listOf("a", "s", "d", "f", "g", "h", "j", "k", "l"),
                 listOf("⇧", "z", "x", "c", "v", "b", "n", "m", "⌫"),
-                listOf("123", "🌐", "🎤", "English", "⏎")
+                listOf("😊", "🌐", "🎤", "English", "⏎")
             )
             Mode.SYMBOLS -> listOf(
                 listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"),
@@ -171,11 +194,18 @@ class SmartKeyboardService : InputMethodService() {
                 listOf("*", "\"", "'", ":", ";", "!", "?", "؟", "،", "⌫"),
                 listOf("ABC", "🌐", "🎤", "مسافة / Space", "⏎")
             )
+            Mode.EMOJI -> emptyList()
         }
     }
 
     private fun renderKeyboard() {
         keysContainer.removeAllViews()
+
+        if (currentMode == Mode.EMOJI) {
+            renderEmojiGrid()
+            return
+        }
+
         val rows = getRowsForCurrentMode()
 
         for (row in rows) {
@@ -199,7 +229,7 @@ class SmartKeyboardService : InputMethodService() {
 
                 val isSpace = rawKey.contains("مسافة") || rawKey.contains("Space") ||
                     rawKey == "English" || rawKey == "عربي عادي"
-                val isAction = rawKey in listOf("⌫", "⇧", "123", "ABC", "🌐", "🎤", "⏎")
+                val isAction = rawKey in listOf("⌫", "⇧", "123", "ABC", "🌐", "🎤", "😊", "⏎")
 
                 val keyBtn = TextView(this).apply {
                     text = label
@@ -207,7 +237,7 @@ class SmartKeyboardService : InputMethodService() {
                     setTextColor(
                         when {
                             rawKey == "⏎" -> Color.WHITE
-                            rawKey == "🎤" -> Color.WHITE
+                            rawKey == "🎤" || rawKey == "😊" -> Color.WHITE
                             rawKey == "🌐" -> Color.parseColor("#E5E5E5")
                             else -> Color.parseColor("#FFFFFF")
                         }
@@ -217,15 +247,15 @@ class SmartKeyboardService : InputMethodService() {
 
                     val bgColor = when {
                         rawKey == "⏎" -> Color.parseColor("#1F1F1F")
-                        rawKey == "🎤" -> Color.parseColor("#181818")
+                        rawKey == "🎤" || rawKey == "😊" -> Color.parseColor("#181818")
                         isAction -> Color.parseColor("#141414")
                         else -> Color.parseColor("#0C0C0C")
                     }
                     background = createKeyBackground(bgColor)
 
                     val weight = when {
-                        isSpace -> 3.6f
-                        isAction -> 1.4f
+                        isSpace -> 3.4f
+                        isAction -> 1.35f
                         else -> 1f
                     }
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, weight).apply {
@@ -252,6 +282,12 @@ class SmartKeyboardService : InputMethodService() {
                         }
                     } else {
                         setOnClickListener { onKeyClicked(label) }
+                        if (longPressVariants.containsKey(rawKey)) {
+                            setOnLongClickListener {
+                                showLongPressBar(longPressVariants[rawKey].orEmpty())
+                                true
+                            }
+                        }
                     }
                 }
 
@@ -261,11 +297,134 @@ class SmartKeyboardService : InputMethodService() {
         }
     }
 
+    private fun renderEmojiGrid() {
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(235)
+            )
+        }
+
+        val grid = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        val cols = 6
+        val chunks = emojis.chunked(cols)
+        for (chunk in chunks) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dp(54)
+                ).apply {
+                    topMargin = dp(4)
+                }
+            }
+            for (emo in chunk) {
+                val btn = TextView(this).apply {
+                    text = emo
+                    gravity = Gravity.CENTER
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+                    background = createKeyBackground(Color.parseColor("#0C0C0C"))
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
+                        marginStart = dp(2)
+                        marginEnd = dp(2)
+                    }
+                    setOnClickListener {
+                        currentInputConnection?.commitText(emo, 1)
+                    }
+                }
+                row.addView(btn)
+            }
+            grid.addView(row)
+        }
+
+        val bottomBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(54)
+            ).apply {
+                topMargin = dp(6)
+            }
+        }
+
+        val backBtn = TextView(this).apply {
+            text = "ABC"
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            typeface = Typeface.DEFAULT_BOLD
+            background = createKeyBackground(Color.parseColor("#181818"))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.5f).apply {
+                marginEnd = dp(3)
+            }
+            setOnClickListener {
+                currentMode = Mode.FRANCO
+                renderKeyboard()
+                updateSuggestions()
+            }
+        }
+
+        val delBtn = TextView(this).apply {
+            text = "⌫"
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
+            typeface = Typeface.DEFAULT_BOLD
+            background = createKeyBackground(Color.parseColor("#181818"))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1.5f).apply {
+                marginStart = dp(3)
+            }
+            setOnClickListener { handleBackspace() }
+        }
+
+        bottomBar.addView(backBtn)
+        bottomBar.addView(delBtn)
+
+        scroll.addView(grid)
+        keysContainer.addView(scroll)
+        keysContainer.addView(bottomBar)
+    }
+
+    private fun showLongPressBar(variants: List<String>) {
+        suggestionBar.removeAllViews()
+        for (variant in variants) {
+            val chip = TextView(this).apply {
+                text = variant
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+                typeface = Typeface.DEFAULT_BOLD
+                background = createKeyBackground(Color.parseColor("#1B1B1B"))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
+                    marginStart = dp(3)
+                    marginEnd = dp(3)
+                }
+                setOnClickListener {
+                    if (currentMode == Mode.FRANCO) {
+                        composingWord.append(variant)
+                        currentInputConnection?.setComposingText(composingWord.toString(), 1)
+                    } else {
+                        currentInputConnection?.commitText(variant, 1)
+                    }
+                    updateSuggestions()
+                }
+            }
+            suggestionBar.addView(chip)
+        }
+    }
+
     private fun launchVoiceInput() {
         commitComposingIfNeeded()
         val targetLang = when (currentMode) {
             Mode.ENGLISH -> "en-US"
-            Mode.FRANCO, Mode.ARABIC, Mode.SYMBOLS -> "ar-LB"
+            else -> "ar-LB"
         }
         val intent = Intent(this, VoiceInputActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -292,6 +451,11 @@ class SmartKeyboardService : InputMethodService() {
         val ic = currentInputConnection ?: return
 
         when {
+            key == "😊" -> {
+                commitComposingIfNeeded()
+                currentMode = Mode.EMOJI
+                renderKeyboard()
+            }
             key == "🎤" -> {
                 launchVoiceInput()
             }
@@ -302,6 +466,7 @@ class SmartKeyboardService : InputMethodService() {
                     Mode.ARABIC -> Mode.ENGLISH
                     Mode.ENGLISH -> Mode.FRANCO
                     Mode.SYMBOLS -> Mode.FRANCO
+                    Mode.EMOJI -> Mode.FRANCO
                 }
                 isShifted = false
                 renderKeyboard()
@@ -315,6 +480,7 @@ class SmartKeyboardService : InputMethodService() {
             key == "ABC" -> {
                 currentMode = Mode.FRANCO
                 renderKeyboard()
+                updateSuggestions()
             }
             key == "⇧" -> {
                 isShifted = !isShifted
@@ -388,13 +554,14 @@ class SmartKeyboardService : InputMethodService() {
         if (currentMode != Mode.FRANCO || composingWord.isEmpty()) {
             val modeBadge = TextView(this).apply {
                 text = when (currentMode) {
-                    Mode.FRANCO -> "عربي → فرانكو • 🎤 صوتي • اكتب أو تحدّث"
-                    Mode.ARABIC -> "لوحة المفاتيح العربية • 🎤 إدخال صوتي"
-                    Mode.ENGLISH -> "English Keyboard • 🎤 Voice Input"
+                    Mode.FRANCO -> "عربي → فرانكو • اضغط مطوّلاً على ى/ا/ه/و للهمزات"
+                    Mode.ARABIC -> "لوحة المفاتيح العربية الكاملة"
+                    Mode.ENGLISH -> "English Keyboard"
                     Mode.SYMBOLS -> "الأرقام والرموز"
+                    Mode.EMOJI -> "الإيموجي"
                 }
                 setTextColor(Color.parseColor("#A3A3A3"))
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
                 gravity = Gravity.CENTER
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
