@@ -2,7 +2,6 @@ package com.smartkeyboard.ime
 
 object FrancoEngine {
 
-    // قاموس واسع للفرانكو اللبناني اليومي (عربي -> فرانكو لبناني)
     private val arabicToFrancoDict = mapOf(
         // تحيات ومجاملات
         "مرحبا" to "marhaba",
@@ -34,7 +33,7 @@ object FrancoEngine {
         "ما شاء الله" to "machallah",
         "الله" to "allah",
 
-        // كلمات لبنانية أساسية وأدوات سؤال وربط
+        // أدوات سؤال وكلمات لبنانية أساسية
         "شو" to "chou",
         "ليش" to "lesh",
         "ليه" to "leh",
@@ -122,7 +121,7 @@ object FrancoEngine {
         "زحلة" to "zahle"
     )
 
-    // تحويل الأحرف العربية إلى فرانكو لبناني أقرب للنطق الطبيعي
+    // خريطة تحويل الحروف العربية إلى فرانكو لبناني أدق
     private val charToFranco = mapOf(
         'ا' to "a",
         'أ' to "a",
@@ -168,11 +167,11 @@ object FrancoEngine {
 
         val withoutMarks = clean.replace(Regex("[\\u064B-\\u065F\\u0670]"), "")
 
-        // 1. مطابقة مباشرة في القاموس اللبناني
+        // 1. بحث مباشر في القاموس
         arabicToFrancoDict[clean]?.let { return it }
         arabicToFrancoDict[withoutMarks]?.let { return it }
 
-        // 2. معالجة الكلمات المبدوءة بـ "ال" التعريف
+        // 2. معالجة "ال" التعريف
         var working = withoutMarks
         var prefix = ""
         if (working.length > 3 && working.startsWith("ال")) {
@@ -181,11 +180,60 @@ object FrancoEngine {
             arabicToFrancoDict[working]?.let { return prefix + it }
         }
 
-        // 3. تحويل حرفاً بحرف مع تحسين بعض المقاطع اللبنانية الشائعة
-        val sb = StringBuilder(prefix)
-        for (ch in working) {
-            sb.append(charToFranco[ch] ?: ch.toString())
+        // 3. تحسين النهايات اللبنانية الشائعة عندما لا تكون الكلمة في القاموس
+        var suffix = ""
+        when {
+            working.length > 3 && working.endsWith("كن") -> {
+                suffix = "kon"
+                working = working.dropLast(2)
+            }
+            working.length > 2 && working.endsWith("ني") -> {
+                suffix = "ni"
+                working = working.dropLast(2)
+            }
+            working.length > 2 && working.endsWith("تي") -> {
+                suffix = "ti"
+                working = working.dropLast(2)
+            }
+            working.length > 2 && working.endsWith("تك") -> {
+                suffix = "tak"
+                working = working.dropLast(2)
+            }
+            working.length > 2 && working.endsWith("تو") -> {
+                suffix = "to"
+                working = working.dropLast(2)
+            }
+            working.length > 2 && working.endsWith("تن") -> {
+                suffix = "ton"
+                working = working.dropLast(2)
+            }
+            working.length > 2 && working.endsWith("نا") -> {
+                suffix = "na"
+                working = working.dropLast(2)
+            }
+            working.length > 2 && working.endsWith("ها") -> {
+                suffix = "ha"
+                working = working.dropLast(2)
+            }
+            working.length > 2 && working.endsWith("ية") -> {
+                suffix = "iye"
+                working = working.dropLast(2)
+            }
         }
+
+        arabicToFrancoDict[working]?.let { return prefix + it + suffix }
+
+        val sb = StringBuilder(prefix)
+        for (i in working.indices) {
+            val ch = working[i]
+            // تجنب تكرار الحرف الصوتي المتتالي بشكل مزعج
+            val mapped = charToFranco[ch] ?: ch.toString()
+            if (i > 0 && working[i - 1] == ch && mapped in listOf("a", "i", "ou")) {
+                continue
+            }
+            sb.append(mapped)
+        }
+        sb.append(suffix)
         return sb.toString()
     }
 
